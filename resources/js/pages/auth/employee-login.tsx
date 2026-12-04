@@ -1,5 +1,5 @@
-import { Form, Head } from '@inertiajs/react';
-import { ArrowRight, CircleGauge, LoaderCircle } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { ArrowRight, CircleGauge } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import InputError from '@/components/input-error';
@@ -8,9 +8,11 @@ import { store as employeeLogin } from '@/routes/employee-login';
 export default function EmployeeLogin({
     locale = 'ar',
     csrfToken = '',
+    errors = {},
 }: {
     locale?: string;
     csrfToken?: string;
+    errors?: Record<string, string>;
 }) {
     const isAr = locale !== 'en';
     const effectiveCsrfToken =
@@ -61,66 +63,53 @@ export default function EmployeeLogin({
                             ? 'اكتب الرمز الممنوح لك ليظهر اسمك في التقارير وكل إجراء تنفذه.'
                             : 'Enter your code. Your name will appear on reports and actions you take.'}
                     </p>
-                    <Form
+                    <form
                         action={employeeLogin.url()}
                         method="post"
-                        transform={(data) => ({
-                            ...data,
-                            _token:
-                                effectiveCsrfToken ||
-                                document
-                                    .querySelector('meta[name="csrf-token"]')
-                                    ?.getAttribute('content') ||
-                                '',
-                        })}
+                        onSubmit={(event) => {
+                            const submitButton = event.currentTarget.querySelector<HTMLButtonElement>('button[type="submit"]');
+                            if (submitButton) {
+                                submitButton.disabled = true;
+                                submitButton.textContent = isAr ? 'جارٍ الدخول...' : 'Signing in...';
+                            }
+                        }}
                         className="mt-8 space-y-4"
                     >
-                        {({ processing, errors }) => (
-                            <>
-                                <input
-                                    type="hidden"
-                                    name="_token"
-                                    defaultValue={effectiveCsrfToken}
-                                />
-                                <Label htmlFor="employee_code">
-                                    {isAr ? 'رمز الموظف' : 'Employee code'}
-                                </Label>
-                                <Input
-                                    id="employee_code"
-                                    name="employee_code"
-                                    inputMode="numeric"
-                                    pattern="[0-9]*"
-                                    autoComplete="username"
-                                    autoFocus
-                                    required
-                                    maxLength={20}
-                                    placeholder={
-                                        isAr ? 'مثال: 1234' : 'Example: 1234'
-                                    }
-                                    className="min-h-14 border-[#6fcbd9] bg-[#0d181d] text-center text-xl tracking-[0.35em] text-white placeholder:text-[#70848a] focus-visible:ring-[#e5b931]"
-                                />
-                                <InputError message={errors.employee_code} />
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#69c6d5] px-5 py-3 font-semibold text-[#092027] transition hover:bg-[#82d6e2] focus-visible:ring-2 focus-visible:ring-[#e5b931] focus-visible:outline-none disabled:opacity-60"
-                                >
-                                    {processing ? (
-                                        <LoaderCircle
-                                            className="size-4 animate-spin"
-                                            aria-hidden="true"
-                                        />
-                                    ) : (
-                                        <ArrowRight
-                                            className="size-4"
-                                            aria-hidden="true"
-                                        />
-                                    )}
-                                    {isAr ? 'دخول' : 'Enter'}
-                                </button>
-                            </>
-                        )}
-                    </Form>
+                        <input
+                            type="hidden"
+                            name="_token"
+                            defaultValue={effectiveCsrfToken}
+                        />
+                        <Label htmlFor="employee_code">
+                            {isAr ? 'رمز الموظف' : 'Employee code'}
+                        </Label>
+                        <Input
+                            id="employee_code"
+                            name="employee_code"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            autoComplete="username"
+                            autoFocus
+                            required
+                            maxLength={20}
+                            placeholder={
+                                isAr ? 'مثال: 1234' : 'Example: 1234'
+                            }
+                            className="min-h-14 border-[#6fcbd9] bg-[#0d181d] text-center text-xl tracking-[0.35em] text-white placeholder:text-[#70848a] focus-visible:ring-[#e5b931]"
+                        />
+                        <InputError message={errors.employee_code} />
+                        <button
+                            type="submit"
+                            disabled={false}
+                            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#69c6d5] px-5 py-3 font-semibold text-[#092027] transition hover:bg-[#82d6e2] focus-visible:ring-2 focus-visible:ring-[#e5b931] focus-visible:outline-none disabled:cursor-wait disabled:opacity-70"
+                        >
+                            <ArrowRight
+                                className="size-4"
+                                aria-hidden="true"
+                            />
+                            {isAr ? 'دخول' : 'Enter'}
+                        </button>
+                    </form>
                     <div className="mt-8 rounded-xl border border-[#29414a] bg-[#102027] p-4 text-start text-xs leading-6 text-[#a9c0c5]">
                         <p className="font-semibold text-[#d8edf0]">
                             {isAr

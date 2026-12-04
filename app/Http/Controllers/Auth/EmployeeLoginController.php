@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\MarsadContextService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,16 @@ class EmployeeLoginController extends Controller
         }
         RateLimiterFacade::clear($key);
         Auth::login($user);
+        $request->session()->put(MarsadContextService::SESSION_USER_KEY, $user->id);
+        $request->session()->put(MarsadContextService::SESSION_ORG_KEY, $user->org_id);
+
+        if ($user->organization !== null) {
+            $request->session()->put(
+                MarsadContextService::SESSION_LOCALE_KEY,
+                str_starts_with($user->organization->default_locale, 'en') ? 'en' : 'ar',
+            );
+        }
+
         $request->session()->regenerate();
 
         return redirect()->route('marsad.pages.risk-panel');
