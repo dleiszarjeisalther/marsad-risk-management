@@ -9,15 +9,16 @@ import {
     store as storeEmployee,
     update as updateEmployee,
 } from '@/actions/App/Http/Controllers/Marsad/TeamController';
+import { copyTextToClipboard } from '@/lib/clipboard';
 import { getSeverityStyle, isExecutive, isLead } from '@/lib/marsad-i18n';
 import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetFooter,
-    SheetHeader,
-    SheetTitle,
-} from '@/components/ui/sheet';
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import type {
     DepartmentItem,
     MarsadLocale,
@@ -378,30 +379,7 @@ export function TeamTab({
     }, []);
 
     const copyEmployeeCode = async (code: string) => {
-        let copied = false;
-
-        try {
-            if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(code);
-                copied = true;
-            }
-        } catch {
-            copied = false;
-        }
-
-        if (!copied) {
-            const textarea = document.createElement('textarea');
-            textarea.value = code;
-            textarea.setAttribute('readonly', '');
-            textarea.style.position = 'fixed';
-            textarea.style.left = '-9999px';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.focus();
-            textarea.select();
-            copied = document.execCommand('copy');
-            document.body.removeChild(textarea);
-        }
+        const copied = await copyTextToClipboard(code);
 
         if (!copied) {
             onNotify(isAr ? 'تعذر نسخ رمز الدخول' : 'Unable to copy login code');
@@ -1289,31 +1267,24 @@ export function TeamTab({
                 />
             </div>
 
-            <Sheet open={editingUser !== null} onOpenChange={(open) => !open && setEditingUser(null)}>
-                <SheetContent
-                    side="bottom"
-                    className="bottom-0 left-0 right-0 h-[92dvh] w-full rounded-t-xl border-t px-4
-                        sm:!top-1/2 sm:!bottom-auto sm:!left-1/2 sm:!right-auto
-                        sm:!h-auto sm:!min-h-[480px] sm:!w-[720px] md:!w-[800px] sm:!max-w-[calc(100vw-4rem)]
-                        sm:!-translate-x-1/2 sm:!-translate-y-1/2
-                        sm:!rounded-2xl sm:!border sm:!shadow-2xl
-                        sm:!p-8
-                        scrollbar-hide"
+            <Dialog open={editingUser !== null} onOpenChange={(open) => !open && setEditingUser(null)}>
+                <DialogContent
+                    className="bottom-0 left-0 right-0 top-auto max-h-[92dvh] w-full translate-x-0 translate-y-0 rounded-t-2xl rounded-b-none border-x-0 border-b-0 p-0 sm:top-1/2 sm:left-1/2 sm:right-auto sm:bottom-auto sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:w-[800px] sm:max-w-[calc(100vw-3rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border"
                 >
-                    <SheetHeader className="px-1 sm:px-0">
-                        <SheetTitle>
+                    <DialogHeader className="border-b border-[var(--marsad-line)] px-5 py-4 text-start sm:px-7 sm:py-5">
+                        <DialogTitle className="text-lg">
                             {isAr ? 'تعديل الموظف' : 'Edit employee'}
-                        </SheetTitle>
-                        <SheetDescription>
+                        </DialogTitle>
+                        <DialogDescription className="text-sm">
                             {isAr
                                 ? 'حدّث بيانات الموظف والصلاحيات وتعيينه للقسم.'
                                 : 'Update the employee profile, department, role, and permissions.'}
-                        </SheetDescription>
-                    </SheetHeader>
+                        </DialogDescription>
+                    </DialogHeader>
 
                     {editingUser && (
-                        <form onSubmit={saveEmployee} className="flex min-h-0 flex-1 flex-col">
-                            <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-4 sm:px-0 sm:pb-0">
+                        <form key={editingUser.id} onSubmit={saveEmployee} className="flex min-h-0 flex-1 flex-col">
+                            <div className="min-h-0 max-h-[calc(92dvh-190px)] flex-1 overflow-y-auto px-5 py-5 sm:max-h-[calc(100dvh-12rem)] sm:px-7">
                             <div className="grid gap-6">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
@@ -1402,16 +1373,14 @@ export function TeamTab({
                             </div>
                             </div>
 
-                            <SheetFooter className="sticky bottom-0 mt-0 border-t border-[var(--marsad-line)] bg-[var(--marsad-card)] px-1 py-3 sm:static sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
-                                <div className="flex flex-col gap-3 sm:flex-row sm:justify-end sm:gap-4">
-                                    <button type="button" onClick={() => setEditingUser(null)} className="min-h-11 rounded-lg border border-[var(--marsad-line)] px-6 text-sm font-semibold sm:w-auto">{isAr ? 'إلغاء' : 'Cancel'}</button>
-                                    <button type="submit" disabled={isSavingEmployee || !editNameAr.trim()} className="min-h-11 rounded-lg bg-[var(--marsad-brand)] px-6 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto">{isAr ? 'حفظ التغييرات' : 'Save changes'}</button>
-                                </div>
-                            </SheetFooter>
+                            <DialogFooter className="sticky bottom-0 mt-0 border-t border-[var(--marsad-line)] bg-[var(--marsad-card)] px-5 py-3 sm:static sm:flex-row sm:justify-end sm:gap-3 sm:border-t sm:px-7 sm:py-4">
+                                <button type="button" onClick={() => setEditingUser(null)} className="min-h-11 rounded-lg border border-[var(--marsad-line)] px-6 text-sm font-semibold sm:w-auto">{isAr ? 'إلغاء' : 'Cancel'}</button>
+                                <button type="submit" disabled={isSavingEmployee || !editNameAr.trim()} className="min-h-11 rounded-lg bg-[var(--marsad-brand)] px-6 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto">{isAr ? 'حفظ التغييرات' : 'Save changes'}</button>
+                            </DialogFooter>
                         </form>
                     )}
-                </SheetContent>
-            </Sheet>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

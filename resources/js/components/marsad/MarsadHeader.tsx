@@ -30,6 +30,7 @@ import {
     switchLocale,
 } from '@/actions/App/Http/Controllers/Marsad/MarsadWorkspaceController';
 import { useAppearance } from '@/hooks/use-appearance';
+import { copyTextToClipboard } from '@/lib/clipboard';
 import { getAllowedTabs, SPECIALTY_OPTIONS, tabLabel } from '@/lib/marsad-i18n';
 import { logout } from '@/routes';
 import type {
@@ -224,30 +225,7 @@ export function MarsadHeader({
             return;
         }
 
-        let copied = false;
-
-        try {
-            if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(activeUser.employee_code);
-                copied = true;
-            }
-        } catch {
-            copied = false;
-        }
-
-        if (!copied) {
-            const textarea = document.createElement('textarea');
-            textarea.value = activeUser.employee_code;
-            textarea.setAttribute('readonly', '');
-            textarea.style.position = 'fixed';
-            textarea.style.left = '-9999px';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.focus();
-            textarea.select();
-            copied = document.execCommand('copy');
-            document.body.removeChild(textarea);
-        }
+        const copied = await copyTextToClipboard(activeUser.employee_code);
 
         onNotify?.(
             copied
