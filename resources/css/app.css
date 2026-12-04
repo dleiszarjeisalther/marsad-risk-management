@@ -1,0 +1,309 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans:
+        'IBM Plex Sans Arabic', 'Instrument Sans', ui-sans-serif, system-ui,
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    --font-display:
+        'Tajawal', 'IBM Plex Sans Arabic', 'Instrument Sans', ui-sans-serif,
+        system-ui, sans-serif;
+
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.87 0 0);
+    --chart-1: oklch(0.646 0.222 41.116);
+    --chart-2: oklch(0.6 0.118 184.704);
+    --chart-3: oklch(0.398 0.07 227.392);
+    --chart-4: oklch(0.828 0.189 84.429);
+    --chart-5: oklch(0.769 0.188 70.08);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.87 0 0);
+
+    /* Marsad Petrol-Teal Executive Tokens (Light) */
+    --marsad-bg: #f6f7f6;
+    --marsad-card: #ffffff;
+    --marsad-surface-alt: #fafbfb;
+    --marsad-surface-tint: #e8f2f4;
+    --marsad-ink: #14232a;
+    --marsad-mute: #51646b;
+    --marsad-line: #dde4e6;
+    --marsad-brand: #0f3d4a;
+    --marsad-brand-accent: #5fb3c4;
+    --marsad-acc: #c82333;
+    --marsad-l1: #1e7e52;
+    --marsad-l2: #e2b93b;
+    --marsad-l3: #c2410c;
+    --marsad-l4: #c82333;
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.145 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.145 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.985 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.396 0.141 25.723);
+    --destructive-foreground: oklch(0.637 0.237 25.331);
+    --border: oklch(0.269 0 0);
+    --input: oklch(0.269 0 0);
+    --ring: oklch(0.439 0 0);
+    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-2: oklch(0.696 0.17 162.48);
+    --chart-3: oklch(0.769 0.188 70.08);
+    --chart-4: oklch(0.627 0.265 303.9);
+    --chart-5: oklch(0.645 0.246 16.439);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.985 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(0.269 0 0);
+    --sidebar-ring: oklch(0.439 0 0);
+
+    /* Marsad Petrol-Teal Executive Tokens (Dark) */
+    --marsad-bg: #0d1417;
+    --marsad-card: #152026;
+    --marsad-surface-alt: #101a1e;
+    --marsad-surface-tint: #183039;
+    --marsad-ink: #e6eef0;
+    --marsad-mute: #9cb0b8;
+    --marsad-line: #24343b;
+    --marsad-brand: #5fb3c4;
+    --marsad-brand-accent: #5fb3c4;
+    --marsad-acc: #ef5358;
+    --marsad-l1: #1e7e52;
+    --marsad-l2: #e2b93b;
+    --marsad-l3: #c2410c;
+    --marsad-l4: #c82333;
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        overflow-x: clip;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-display);
+        text-wrap: balance;
+    }
+}
+
+.marsad-shell {
+    background-color: var(--marsad-bg);
+    color: var(--marsad-ink);
+    min-height: 100vh;
+}
+
+.marsad-card {
+    background-color: var(--marsad-card);
+    border: 1px solid var(--marsad-line);
+    border-radius: 1rem;
+}
+
+.marsad-kpi-num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.marsad-heat-cell {
+    transition:
+        transform 0.15s ease,
+        opacity 0.15s ease;
+}
+
+.marsad-heat-cell:hover {
+    transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marsad-heat-cell {
+        transition: none;
+    }
+
+    .marsad-heat-cell:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .marsad-stack-table thead {
+        display: none;
+    }
+
+    .marsad-stack-table tbody tr {
+        display: grid;
+        gap: 0.25rem;
+        padding-block: 0.75rem;
+        border-bottom: 1px solid var(--marsad-line);
+    }
+
+    .marsad-stack-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+        border: 0;
+        padding: 0.25rem 0;
+        text-align: end;
+    }
+
+    .marsad-stack-table tbody td::before {
+        content: attr(data-label);
+        color: var(--marsad-mute);
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-align: start;
+        flex-shrink: 0;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 18mm;
+    }
+
+    .marsad-no-print {
+        display: none !important;
+    }
+
+    .marsad-shell {
+        background: #ffffff !important;
+        color: #14232a !important;
+        min-height: 0;
+        --marsad-card: #ffffff;
+        --marsad-ink: #14232a;
+        --marsad-mute: #51646b;
+        --marsad-line: #dde4e6;
+        --marsad-surface-alt: #ffffff;
+    }
+
+    .marsad-shell main {
+        max-width: none;
+        padding: 0;
+    }
+
+    .marsad-report {
+        padding: 0 !important;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .marsad-report-header {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+        break-inside: avoid;
+    }
+
+    .marsad-report-body {
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        border: 0;
+        padding: 0;
+        font-family: var(--font-sans);
+        font-size: 11pt;
+        line-height: 1.7;
+        orphans: 3;
+        widows: 3;
+    }
+}
