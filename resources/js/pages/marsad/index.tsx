@@ -27,6 +27,7 @@ import {
 import { RiskAnalyzerTab } from '@/components/marsad/RiskAnalyzerTab';
 import { RiskRegisterTab } from '@/components/marsad/RiskRegisterTab';
 import { getAllowedTabs } from '@/lib/marsad-i18n';
+import { echo } from '@/lib/echo';
 import pageRoutes from '@/routes/marsad/pages';
 import type { MarsadPageProps, MarsadTab, RiskItem } from '@/types/marsad';
 
@@ -92,6 +93,39 @@ export default function MarsadWorkspace({
             setActiveTab(allowed[0]);
         }
     }, [activeUser.id, activeUser.role, allowed, activeTab]);
+
+    useEffect(() => {
+        const echoClient = echo;
+
+        if (echoClient === null) {
+            return;
+        }
+
+        const channelName = `organizations.${organization.id}`;
+        let reloadTimer: number | undefined;
+
+        echoClient.private(channelName).listen('.risk.workspace.changed', () => {
+            window.clearTimeout(reloadTimer);
+            reloadTimer = window.setTimeout(() => {
+                router.reload({
+                    only: [
+                        'risks',
+                        'kpis',
+                        'heatmap',
+                        'departmentMatrix',
+                        'approvals',
+                        'auditLogs',
+                        'notifications',
+                    ],
+                });
+            }, 250);
+        });
+
+        return () => {
+            window.clearTimeout(reloadTimer);
+            echoClient.leave(channelName);
+        };
+    }, [organization.id]);
 
     const navigateToTab = (tab: MarsadTab) => {
         if (!allowed.includes(tab)) {

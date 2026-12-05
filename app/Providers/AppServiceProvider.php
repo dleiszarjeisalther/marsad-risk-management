@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Risk;
 use App\Models\RiskApproval;
+use App\Observers\RiskObserver;
 use App\Policies\RiskPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -37,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(Risk::class, RiskPolicy::class);
         Gate::policy(RiskApproval::class, RiskPolicy::class);
+        Risk::observe(RiskObserver::class);
     }
 
     /**

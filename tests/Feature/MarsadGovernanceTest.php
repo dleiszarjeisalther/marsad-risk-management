@@ -5,6 +5,7 @@ use App\Enums\NotificationTrigger;
 use App\Enums\RiskCategory;
 use App\Enums\RiskStatus;
 use App\Enums\SeverityLevel;
+use App\Events\RiskWorkspaceChanged;
 use App\Models\Department;
 use App\Models\Notification;
 use App\Models\Organization;
@@ -15,6 +16,9 @@ use App\Models\User;
 use Database\Seeders\MarsadSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
@@ -278,4 +282,70 @@ test('TC-12: risk analyzer evaluates Saudi engineering scenarios', function (): 
         ->assertJsonPath('analysis.category', 'financial')
         ->assertJsonPath('analysis.possibility', 4)
         ->assertJsonPath('analysis.impact', 5);
+});
+
+test('risk create update and soft delete broadcast an empty tenant workspace invalidation', function (): void {
+    $org = Organization::factory()->create();
+    $department = Department::factory()->create(['org_id' => $org->id]);
+    $user = User::factory()->gm()->create([
+        'org_id' => $org->id,
+        'department_id' => $department->id,
+    ]);
+
+    Event::fake([RiskWorkspaceChanged::class]);
+
+    $risk = Risk::factory()->create([
+        'org_id' => $org->id,
+        'department_id' => $department->id,
+        'created_by' => $user->id,
+    ]);
+    $risk->update(['title_ar' => 'Updated risk']);
+    $risk->delete();
+
+    Event::assertDispatchedTimes(RiskWorkspaceChanged::class, 3);
+    Event::assertDispatched(
+        RiskWorkspaceChanged::class,
+        fn (RiskWorkspaceChanged $event): bool => $event->broadcastOn()[0]->name === "private-organizations.{$org->id}"
+            && $event->broadcastWith() === [],
+    );
+});
+
+test('only active users in the organization can authorize its private risk channel', function (): void {
+    $orgA = Organization::factory()->create();
+    $orgB = Organization::factory()->create();
+    $userA = User::factory()->gm()->create(['org_id' => $orgA->id]);
+    $userB = User::factory()->gm()->create(['org_id' => $orgB->id]);
+    $inactiveUser = User::factory()->gm()->create([
+        'org_id' => $orgA->id,
+        'is_active' => false,
+    ]);
+
+    Config::set('broadcasting.default', 'pusher');
+    Config::set('broadcasting.connections.pusher.app_id', 'test-app');
+    Config::set('broadcasting.connections.pusher.key', 'test-key');
+    Config::set('broadcasting.connections.pusher.secret', 'test-secret');
+    Config::set('broadcasting.connections.pusher.options.cluster', 'ap1');
+    Broadcast::forgetDrivers();
+    require base_path('routes/channels.php');
+
+    $this->actingAs($userA)
+        ->postJson('/broadcasting/auth', [
+            'socket_id' => '1234.1234',
+            'channel_name' => "private-organizations.{$orgA->id}",
+        ])
+        ->assertOk();
+
+    $this->actingAs($userB)
+        ->postJson('/broadcasting/auth', [
+            'socket_id' => '1234.1234',
+            'channel_name' => "private-organizations.{$orgA->id}",
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($inactiveUser)
+        ->postJson('/broadcasting/auth', [
+            'socket_id' => '1234.1234',
+            'channel_name' => "private-organizations.{$orgA->id}",
+        ])
+        ->assertForbidden();
 });
